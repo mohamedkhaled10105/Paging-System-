@@ -3,7 +3,7 @@
 using namespace std;
 
 // This function simulates the Aging page replacement algorithm
-int simulateAging(int pages[], int totalPages, int frameCount) {
+int calculateFaultsAging(int pages[], int totalPages, int frameCount) {
 
     int frames[50];      
     int counter[50];     
@@ -33,13 +33,12 @@ int simulateAging(int pages[], int totalPages, int frameCount) {
             }
         }
 
-        
         if (!found) {
             faults++;
 
             int replaceIndex = -1;
 
-            // first check if there is an empty frame
+            // check if there is an empty frame
             for (int j = 0; j < frameCount; j++) {
                 if (frames[j] == -1) {
                     replaceIndex = j;
@@ -47,7 +46,7 @@ int simulateAging(int pages[], int totalPages, int frameCount) {
                 }
             }
 
-            // if memory is full, choose the page with smallest counter
+            // if memory is full, choose page with smallest counter
             if (replaceIndex == -1) {
                 int min = counter[0];
                 replaceIndex = 0;
@@ -66,12 +65,12 @@ int simulateAging(int pages[], int totalPages, int frameCount) {
             refBit[replaceIndex] = 1;
         }
 
-        // aging step: shift counters and update using reference bit
+        // aging step
         for (int j = 0; j < frameCount; j++) {
             counter[j] = counter[j] >> 1;   
 
             if (refBit[j] == 1)
-                counter[j] = counter[j] | 128; 
+                counter[j] = counter[j] | 128;  
 
             refBit[j] = 0;  
         }
@@ -92,17 +91,15 @@ int main() {
     int pages[10000];
     int total = 0;
 
-    // read all numbers from file
     while (file >> pages[total]) {
         total++;
     }
 
     cout << "Frames\tFaults per 1000 references\n";
 
-    
     for (int f = 1; f <= 10; f++) {
 
-        int faults = simulateAging(pages, total, f);
+        int faults = calculateFaultsAging(pages, total, f);
         double result = (double)faults / total * 1000;
 
         cout << f << "\t" << result << endl;
